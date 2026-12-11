@@ -1,13 +1,17 @@
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
 from langchain_ollama import ChatOllama
+from pydantic import BaseModel, Field
 
 llm = ChatOllama(model="qwen2.5:7b")
+
 
 class GradeDocuments(BaseModel):
     """Binary score for relevance check on retrieved documents."""
 
-    binary_score: str = Field(description="Documents are relevant to the question, 'yes' or 'no'")
+    binary_score: str = Field(
+        description="Documents are relevant to the question, 'yes' or 'no'"
+    )
+
 
 structured_llm_grader = llm.with_structured_output(GradeDocuments)
 
@@ -18,7 +22,7 @@ system = """You are a grader assessing relevance of a retrieved document to a us
 grade_prompt = ChatPromptTemplate.from_messages(
     [
         ("system", system),
-        ("human", 'Retrieved document: \n\n {document} \n\n User question: {question}')
+        ("human", "Retrieved document: \n\n {document} \n\n User question: {question}"),
     ]
 )
 

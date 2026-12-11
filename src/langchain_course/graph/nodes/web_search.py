@@ -1,11 +1,12 @@
 from typing import Any, Dict, List
 
-from langchain_core.documents  import Document
+from langchain_core.documents import Document
 from langchain_tavily import TavilySearch
 
 from langchain_course.graph.state import GraphState
 
 web_search_tool = TavilySearch(max_results=3)
+
 
 def web_search(state: GraphState) -> Dict[str, Any]:
     print("---WEB SEARCH---")
@@ -24,4 +25,3 @@ def web_search(state: GraphState) -> Dict[str, Any]:
         documents = [web_results]
 
     return {"documents": documents, "question": question}
-

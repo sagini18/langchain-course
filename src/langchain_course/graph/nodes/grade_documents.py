@@ -1,7 +1,8 @@
 from typing import Any, Dict
 
-from langchain_course.graph.chains.retrieval_grader import retrieval_grader
-from graph.state import GraphState
+from langchain_course.graph.chains.retrieval import retrieval_grader
+from langchain_course.graph.state import GraphState
+
 
 def grade_documents(state: GraphState) -> Dict[str, Any]:
     """
@@ -10,7 +11,7 @@ def grade_documents(state: GraphState) -> Dict[str, Any]:
 
     Args:
         state(dict): The current graph state
-    
+
     Returns:
         state(dict): Filtered out irrelevant documents and updated web_search state
     """
@@ -23,7 +24,9 @@ def grade_documents(state: GraphState) -> Dict[str, Any]:
     web_search = False
 
     for d in documents:
-        score = retrieval_grader.invoke({"document": d.page_content, "question": question})
+        score = retrieval_grader.invoke(
+            {"document": d.page_content, "question": question}
+        )
         grade = score.binary_score
         if grade.lower() == "yes":
             print("---GRADE: DOCUMENT RELEVANT---")

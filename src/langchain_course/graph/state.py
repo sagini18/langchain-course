@@ -1,5 +1,6 @@
 from typing import List, TypedDict
 
+
 class GraphState(TypedDict):
     """
     Represents the state of a graph.
