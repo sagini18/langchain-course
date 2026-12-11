@@ -8,9 +8,22 @@ from langchain_course.graph.nodes import (generate, grade_documents, retrieve,
 from langchain_course.graph.state import GraphState
 from langchain_course.graph.chains.hallucination_grader import hallucination_grader
 from langchain_course.graph.chains.answer_grader import answer_grader
+from langchain_course.graph.chains.router import RouteQuery, question_router
+
 
 load_dotenv()
 
+def route_question(state: GraphState):
+    print("---ROUTE QUESTION---")
+    question = state["question"]
+    source: RouteQuery = question_router.invoke({"question": question})
+
+    if source.datasource == WEBSEARCH:
+        print("---ROUTE: WEBSEARCH---")
+        return WEBSEARCH
+    else:
+        print("---ROUTE: RETRIEVE---")
+        return RETRIEVE
 
 def decide_to_generate(state: GraphState):
     print("---ASSESS GRADE DOCUMENTS---")
@@ -50,7 +63,7 @@ workflow.add_node(GENERATE, generate)
 workflow.add_node(WEBSEARCH, web_search)
 workflow.add_node(GRADE_DOCUMENTS, grade_documents)
 
-workflow.set_entry_point(RETRIEVE)
+workflow.set_conditional_entry_point(route_question, { WEBSEARCH: WEBSEARCH, RETRIEVE: RETRIEVE })
 workflow.add_edge(RETRIEVE, GRADE_DOCUMENTS)
 workflow.add_conditional_edges(
     GRADE_DOCUMENTS, decide_to_generate, {WEBSEARCH: WEBSEARCH, GENERATE: GENERATE}
